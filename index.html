@@ -53,10 +53,16 @@
   #unsupported { border: 1px solid var(--warn); color: var(--warn); padding: 12px 14px; border-radius: var(--r); margin-bottom: 24px; }
 
   /* ---------- sorting ---------- */
-  #sort { display: grid; grid-template-columns: 1fr 340px; height: 100vh; }
-  .stage { background: var(--stage); position: relative; display: flex; flex-direction: column; min-width: 0; }
-  .stage .imgwrap { flex: 1; display: flex; align-items: center; justify-content: center; min-height: 0; padding: 16px; }
-  .stage img { max-width: 100%; max-height: 100%; object-fit: contain; }
+  /* The single row is pinned to the viewport so a tall image can't grow the grid past it. */
+  #sort { display: grid; grid-template-columns: 1fr 340px; grid-template-rows: minmax(0, 1fr); height: 100vh; height: 100dvh; overflow: hidden; }
+  .stage { background: var(--stage); position: relative; display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+  .stage .imgwrap { flex: 1; display: flex; align-items: center; justify-content: center; min-height: 0; padding: 16px; position: relative; overflow: hidden; }
+  /* Out of flow, so the image's natural size never feeds back into the layout; it is
+     scaled down to the free area in both directions (never up), centered, any orientation. */
+  .stage img {
+    position: absolute; inset: 0; margin: auto;
+    max-width: calc(100% - 32px); max-height: calc(100% - 32px); object-fit: contain;
+  }
   .stage .nopreview { color: var(--muted); text-align: center; }
   .stage .nopreview strong { display: block; color: var(--text); font-size: 18px; margin-bottom: 6px; }
   .stage .caption { display: flex; justify-content: space-between; gap: 16px; padding: 10px 16px; font-size: 13px; color: var(--muted); border-top: 1px solid var(--line); }
